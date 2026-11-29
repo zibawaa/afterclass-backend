@@ -2,7 +2,7 @@
   "info": {
     "_postman_id": "658c49d3-e274-4618-8a95-546de8cfb048",
     "name": "AfterClass API Tests",
-    "description": "GET /lessons, static images, POST /orders and PUT /lessons/:_id for the AfterClass Express server. Uses the base_url environment variable.",
+    "description": "Core and challenge API tests for the AfterClass Express server: GET /lessons, static images, GET /search, GET /teachers, GET /teachers/:id/lessons, POST /orders, GET /enrolment/:lessonid, and PUT /lessons/:_id.",
     "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
   },
   "item": [
@@ -17,14 +17,14 @@
               "pm.test(\"Status code is 200\", function () {",
               "    pm.response.to.have.status(200);",
               "});",
-              "pm.test(\"Returns an array of at least 3 lessons\", function () {",
+              "pm.test(\"Returns an array of at least 10 lessons\", function () {",
               "    var json = pm.response.json();",
               "    pm.expect(json).to.be.an(\"array\");",
-              "    pm.expect(json.length).to.be.at.least(3);",
+              "    pm.expect(json.length).to.be.at.least(10);",
               "});",
-              "pm.test(\"Each lesson has subject, location, price and availability\", function () {",
+              "pm.test(\"Each lesson has required fields including teacherId\", function () {",
               "    pm.response.json().forEach(function (lesson) {",
-              "        pm.expect(lesson).to.have.all.keys(\"_id\", \"id\", \"subject\", \"location\", \"price\", \"availability\", \"image\", \"alt\");",
+              "        pm.expect(lesson).to.have.all.keys(\"_id\", \"id\", \"subject\", \"location\", \"price\", \"availability\", \"teacherId\", \"image\", \"alt\");",
               "    });",
               "});",
               "pm.test(\"A lesson is located in Hendon\", function () {",
@@ -118,6 +118,131 @@
       }
     },
     {
+      "name": "GET /search?q=a (Challenge: Search)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Status code is 200\", function () {",
+              "    pm.response.to.have.status(200);",
+              "});",
+              "pm.test(\"Returns matching lessons array\", function () {",
+              "    var json = pm.response.json();",
+              "    pm.expect(json).to.be.an(\"array\");",
+              "    pm.expect(json.length).to.be.at.least(1);",
+              "});",
+              "pm.test(\"Each result matches query across lesson fields\", function () {",
+              "    pm.response.json().forEach(function (lesson) {",
+              "        var combined = (lesson.subject + \" \" + lesson.location + \" \" + lesson.price + \" \" + lesson.availability).toLowerCase();",
+              "        pm.expect(combined).to.include(\"a\");",
+              "    });",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{base_url}}/search?q=a",
+          "host": [
+            "{{base_url}}"
+          ],
+          "path": [
+            "search"
+          ],
+          "query": [
+            {
+              "key": "q",
+              "value": "a"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "GET /teachers (Challenge: Teachers)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Status code is 200\", function () {",
+              "    pm.response.to.have.status(200);",
+              "});",
+              "pm.test(\"Returns teachers with firstName and lastName\", function () {",
+              "    var json = pm.response.json();",
+              "    pm.expect(json).to.be.an(\"array\");",
+              "    pm.expect(json.length).to.be.at.least(1);",
+              "    json.forEach(function (teacher) {",
+              "        pm.expect(teacher).to.have.property(\"firstName\");",
+              "        pm.expect(teacher).to.have.property(\"lastName\");",
+              "    });",
+              "    pm.environment.set(\"teacher_id\", json[0].id);",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{base_url}}/teachers",
+          "host": [
+            "{{base_url}}"
+          ],
+          "path": [
+            "teachers"
+          ]
+        }
+      }
+    },
+    {
+      "name": "GET /teachers/:id/lessons (Challenge: Teachers)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Status code is 200\", function () {",
+              "    pm.response.to.have.status(200);",
+              "});",
+              "pm.test(\"Returns lessons belonging to that teacher\", function () {",
+              "    var json = pm.response.json();",
+              "    var expectedId = Number(pm.environment.get(\"teacher_id\"));",
+              "    pm.expect(json).to.be.an(\"array\");",
+              "    pm.expect(json.length).to.be.at.least(1);",
+              "    json.forEach(function (lesson) {",
+              "        pm.expect(lesson.teacherId).to.equal(expectedId);",
+              "    });",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{base_url}}/teachers/{{teacher_id}}/lessons",
+          "host": [
+            "{{base_url}}"
+          ],
+          "path": [
+            "teachers",
+            "{{teacher_id}}",
+            "lessons"
+          ]
+        }
+      }
+    },
+    {
       "name": "POST /orders",
       "event": [
         {
@@ -163,6 +288,42 @@
               "language": "json"
             }
           }
+        }
+      }
+    },
+    {
+      "name": "GET /enrolment/:lessonid (Challenge: Enrolment)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Status code is 200\", function () {",
+              "    pm.response.to.have.status(200);",
+              "});",
+              "pm.test(\"Returns enrolment count for lesson 1001\", function () {",
+              "    var json = pm.response.json();",
+              "    pm.expect(json.lessonId).to.equal(1001);",
+              "    pm.expect(json.enrolment).to.be.a(\"number\");",
+              "    pm.expect(json.enrolment).to.be.at.least(1);",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{base_url}}/enrolment/1001",
+          "host": [
+            "{{base_url}}"
+          ],
+          "path": [
+            "enrolment",
+            "1001"
+          ]
         }
       }
     },
