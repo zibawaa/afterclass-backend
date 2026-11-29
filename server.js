@@ -39,6 +39,13 @@ app.get("/lessons", async function(request, response) {
 
 app.post("/orders", async function(request, response) {
   var order = request.body;
+
+  // simple check before saving so missing fields or a missing lessonIDs array cannot crash the server
+  if (!order || !order.name || !order.phone || !Array.isArray(order.lessonIDs) || order.lessonIDs.length === 0) {
+    response.status(400).json({ error: "Order must include name, phone and a non-empty lessonIDs array" });
+    return;
+  }
+
   console.log("New order received: name=" + order.name + ", phone=" + order.phone +
     ", lessonIDs=[" + order.lessonIDs.join(", ") + "], spaces=" + order.spaces);
   let collection = await db.collection("orders");
@@ -48,10 +55,24 @@ app.post("/orders", async function(request, response) {
 
 // Updates any attributes of a lesson, e.g. { "availability": 3 }
 app.put("/lessons/:_id", async function(request, response) {
+  let tempid = request.params._id;
+
+  // check the id format first because new ObjectId() throws an error if the id is not 24 hex characters
+  if (!ObjectId.isValid(tempid)) {
+    response.status(400).json({ error: "Invalid lesson id" });
+    return;
+  }
+
   let collection = await db.collection("lessons");
-  const query = { _id: new ObjectId(request.params._id) };
+  const query = { _id: new ObjectId(tempid) };
   const updates = { $set: request.body };
   let result = await collection.updateOne(query, updates);
+
+  if (result.matchedCount === 0) {
+    response.status(404).json({ error: "Lesson not found" });
+    return;
+  }
+
   response.json(result);
 });
 
