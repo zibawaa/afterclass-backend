@@ -72,6 +72,27 @@ app.get("/search", async function(request, response) {
   response.json(results);
 });
 
+// returns all teachers from mongodb so the front-end can show teacher names and the teacher dropdown
+app.get("/teachers", async function(request, response) {
+  let collection = await db.collection("teachers");
+  let results = await collection.find({}).toArray();
+  response.json(results);
+});
+
+// returns all lessons taught by one teacher using the teacherId field on each lesson
+// I used a route parameter :id here like we practised in week 5 bonus task 5.6
+app.get("/teachers/:id/lessons", async function(request, response) {
+  let teacherId = Number(request.params.id);
+  if (isNaN(teacherId)) {
+    response.status(400).json({ error: "Invalid teacher id" });
+    return;
+  }
+
+  let collection = await db.collection("lessons");
+  let results = await collection.find({ teacherId: teacherId }).toArray();
+  response.json(results);
+});
+
 app.post("/orders", async function(request, response) {
   var order = request.body;
 
