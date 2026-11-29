@@ -37,6 +37,41 @@ app.get("/lessons", async function(request, response) {
   response.json(results);
 });
 
+// search route for the challenge task: searches lessons on the back-end using query parameter ?q=
+// I kept this simple with find({}) and a normal for loop so it checks subject, location, price and availability
+app.get("/search", async function(request, response) {
+  let query = request.query.q;
+  let searchTerm = "";
+  if (query) {
+    searchTerm = query.trim().toLowerCase();
+  }
+
+  let collection = await db.collection("lessons");
+  let allLessons = await collection.find({}).toArray();
+
+  // if nothing was typed, just send back all lessons
+  if (searchTerm === "") {
+    response.json(allLessons);
+    return;
+  }
+
+  // convert price and availability to strings so searching a number like "8" matches 80 and 85 too
+  let results = [];
+  for (let i = 0; i < allLessons.length; i++) {
+    let lesson = allLessons[i];
+    let subjectMatch = lesson.subject.toLowerCase().includes(searchTerm);
+    let locationMatch = lesson.location.toLowerCase().includes(searchTerm);
+    let priceMatch = String(lesson.price).includes(searchTerm);
+    let spacesMatch = String(lesson.availability).includes(searchTerm);
+
+    if (subjectMatch || locationMatch || priceMatch || spacesMatch) {
+      results.push(lesson);
+    }
+  }
+
+  response.json(results);
+});
+
 app.post("/orders", async function(request, response) {
   var order = request.body;
 
