@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 260" role="img" aria-label="Drama">
+  <rect width="400" height="260" fill="#a63a50"/>
+  <circle cx="200" cy="110" r="60" fill="#ffffff" fill-opacity="0.9"/>
+  <text x="200" y="128" font-family="Arial" font-size="52" text-anchor="middle" fill="#a63a50">★</text>
+  <text x="200" y="215" font-family="Arial" font-size="26" text-anchor="middle" fill="#ffffff">Drama</text>
+</svg>
