@@ -93,6 +93,50 @@ app.get("/teachers/:id/lessons", async function(request, response) {
   response.json(results);
 });
 
+// enrolment challenge route: returns how many slots have been purchased for one lesson
+// works whether the url uses the numeric lesson id (like 1001) or the mongodb _id
+app.get("/enrolment/:lessonid", async function(request, response) {
+  let paramId = request.params.lessonid;
+  let lessonsCollection = await db.collection("lessons");
+  let lesson = null;
+
+  // check for a 24-character mongodb ObjectId first, otherwise search by the numeric id field
+  if (paramId.length === 24 && ObjectId.isValid(paramId)) {
+    lesson = await lessonsCollection.findOne({ _id: new ObjectId(paramId) });
+  } else if (!isNaN(Number(paramId))) {
+    lesson = await lessonsCollection.findOne({ id: Number(paramId) });
+  }
+
+  if (!lesson) {
+    response.status(404).json({ error: "Lesson not found" });
+    return;
+  }
+
+  // I looped through the orders collection and counted every time this lesson appears in lessonIDs
+  // because our front-end pushes a lesson id into the cart once per slot purchased
+  let ordersCollection = await db.collection("orders");
+  let allOrders = await ordersCollection.find({}).toArray();
+  let enrolment = 0;
+
+  for (let i = 0; i < allOrders.length; i++) {
+    let order = allOrders[i];
+    if (Array.isArray(order.lessonIDs)) {
+      for (let j = 0; j < order.lessonIDs.length; j++) {
+        let bookedId = order.lessonIDs[j];
+        if (String(bookedId) === String(lesson.id) || String(bookedId) === String(lesson._id)) {
+          enrolment = enrolment + 1;
+        }
+      }
+    }
+  }
+
+  response.json({
+    lessonId: lesson.id,
+    subject: lesson.subject,
+    enrolment: enrolment
+  });
+});
+
 app.post("/orders", async function(request, response) {
   var order = request.body;
 
