@@ -3,7 +3,7 @@ var cors = require("cors");
 var path = require("path");
 require("dotenv").config({ path: "./config.env" });
 
-// MongoDB connection setup (credentials come from environment variables)
+// mongodb connection using env variables
 const { MongoClient, ObjectId } = require("mongodb");
 const uri = process.env.MONGODB_PREFIX +
   process.env.MONGODB_USERNAME + ":" +
@@ -17,16 +17,16 @@ var app = express();
 app.use(cors());
 app.use(express.json());
 
-// Logger middleware: runs for every request, logs time, method and url, then passes on
+// logger middleware: prints every request to the console
 app.use(function(request, response, next) {
   console.log("[" + new Date().toISOString() + "] " + request.method + " " + request.url);
   next();
 });
 
-// Static file middleware: serves lesson images from the images folder
+// static middleware: serves lesson images from the images folder
 app.use("/images", express.static(path.resolve(__dirname, "images")));
 
-// Reached only if express.static did not find the file
+// runs if the image file was not found
 app.use("/images", function(request, response) {
   response.status(404).send("Image not found: " + request.url);
 });
@@ -37,8 +37,7 @@ app.get("/lessons", async function(request, response) {
   response.json(results);
 });
 
-// search route for the challenge task: searches lessons on the back-end using query parameter ?q=
-// I kept this simple with find({}) and a normal for loop so it checks subject, location, price and availability
+// search lessons across subject, location, price and spaces
 app.get("/search", async function(request, response) {
   let query = request.query.q;
   let searchTerm = "";
@@ -49,13 +48,13 @@ app.get("/search", async function(request, response) {
   let collection = await db.collection("lessons");
   let allLessons = await collection.find({}).toArray();
 
-  // if nothing was typed, just send back all lessons
+  // send all lessons if search is empty
   if (searchTerm === "") {
     response.json(allLessons);
     return;
   }
 
-  // convert price and availability to strings so searching a number like "8" matches 80 and 85 too
+  // turn price and availability into text so number searches work too
   let results = [];
   for (let i = 0; i < allLessons.length; i++) {
     let lesson = allLessons[i];
@@ -72,15 +71,14 @@ app.get("/search", async function(request, response) {
   response.json(results);
 });
 
-// returns all teachers from mongodb so the front-end can show teacher names and the teacher dropdown
+// get all teachers
 app.get("/teachers", async function(request, response) {
   let collection = await db.collection("teachers");
   let results = await collection.find({}).toArray();
   response.json(results);
 });
 
-// returns all lessons taught by one teacher using the teacherId field on each lesson
-// I used a route parameter :id here like we practised in week 5 bonus task 5.6
+// get all lessons taught by one teacher
 app.get("/teachers/:id/lessons", async function(request, response) {
   let teacherId = Number(request.params.id);
   if (isNaN(teacherId)) {
@@ -93,14 +91,13 @@ app.get("/teachers/:id/lessons", async function(request, response) {
   response.json(results);
 });
 
-// enrolment challenge route: returns how many slots have been purchased for one lesson
-// works whether the url uses the numeric lesson id (like 1001) or the mongodb _id
+// get how many spaces have been booked for one lesson
 app.get("/enrolment/:lessonid", async function(request, response) {
   let paramId = request.params.lessonid;
   let lessonsCollection = await db.collection("lessons");
   let lesson = null;
 
-  // check for a 24-character mongodb ObjectId first, otherwise search by the numeric id field
+  // works with both mongodb _id and our lesson id (like 1001)
   if (paramId.length === 24 && ObjectId.isValid(paramId)) {
     lesson = await lessonsCollection.findOne({ _id: new ObjectId(paramId) });
   } else if (!isNaN(Number(paramId))) {
@@ -112,8 +109,7 @@ app.get("/enrolment/:lessonid", async function(request, response) {
     return;
   }
 
-  // I looped through the orders collection and counted every time this lesson appears in lessonIDs
-  // because our front-end pushes a lesson id into the cart once per slot purchased
+  // count how many times this lesson appears in all orders
   let ordersCollection = await db.collection("orders");
   let allOrders = await ordersCollection.find({}).toArray();
   let enrolment = 0;
@@ -140,7 +136,7 @@ app.get("/enrolment/:lessonid", async function(request, response) {
 app.post("/orders", async function(request, response) {
   var order = request.body;
 
-  // simple check before saving so missing fields or a missing lessonIDs array cannot crash the server
+  // stop bad requests from crashing the server
   if (!order || !order.name || !order.phone || !Array.isArray(order.lessonIDs) || order.lessonIDs.length === 0) {
     response.status(400).json({ error: "Order must include name, phone and a non-empty lessonIDs array" });
     return;
@@ -153,11 +149,11 @@ app.post("/orders", async function(request, response) {
   response.json(result);
 });
 
-// Updates any attributes of a lesson, e.g. { "availability": 3 }
+// update any field of a lesson, e.g. availability
 app.put("/lessons/:_id", async function(request, response) {
   let tempid = request.params._id;
 
-  // check the id format first because new ObjectId() throws an error if the id is not 24 hex characters
+  // check the id is valid before using ObjectId
   if (!ObjectId.isValid(tempid)) {
     response.status(400).json({ error: "Invalid lesson id" });
     return;

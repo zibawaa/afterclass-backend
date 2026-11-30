@@ -1,4 +1,4 @@
-// Task 7.3: checks the connection to MongoDB Atlas using the environment variables
+// quick script to test the mongodb atlas connection
 require("dotenv").config({ path: "./config.env" });
 
 const { MongoClient } = require("mongodb");

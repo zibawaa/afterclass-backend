@@ -1,5 +1,4 @@
-// loads the mongodb connection details from config.env or terminal env variables
-// same dotenv setup we used in week 7 lab task 7.3 so no password goes on github
+// loads mongodb details from env variables
 require("dotenv").config({ path: "./config.env" });
 const { MongoClient } = require("mongodb");
 
@@ -9,8 +8,7 @@ const uri = process.env.MONGODB_PREFIX +
   process.env.MONGODB_URL;
 const client = new MongoClient(uri);
 
-// teachers collection data for the teachers challenge task
-// each teacher has a first name and last name and is linked to one or more lessons via teacherId
+// teachers list (linked to lessons using teacherId)
 const teachers = [
   { id: 1, firstName: "Sarah", lastName: "Patel" },
   { id: 2, firstName: "David", lastName: "Okafor" },
@@ -19,8 +17,7 @@ const teachers = [
   { id: 5, firstName: "Emily", lastName: "Wright" }
 ];
 
-// expanded from the 4 lab lessons to 10 lessons because the coursework brief asks for at least 10
-// each lesson starts with 5 spaces, points to its svg image, and stores the teacherId of who teaches it
+// 10 lessons, each starting with 5 spaces
 const lessons = [
   { id: 1001, subject: "Computer Science", location: "Hendon", price: 120, availability: 5, teacherId: 1,
     image: "images/computerScience.svg", alt: "A computer screen showing code" },
@@ -49,7 +46,7 @@ async function seed() {
     await client.connect();
     const db = client.db(process.env.DB_NAME || "AfterClass");
 
-    // insert any missing teachers first
+    // add teachers if they are not already in mongodb
     let teachersCollection = db.collection("teachers");
     let addedTeachers = 0;
     for (let i = 0; i < teachers.length; i++) {
@@ -63,18 +60,17 @@ async function seed() {
 
     let collection = db.collection("lessons");
 
-    // I used a normal for loop and findOne here because it is easy to follow
-    // if a lesson is missing we insert it, and if it is already in atlas without teacherId we update it
+    // add missing lessons, or add teacherId to old ones
     let addedCount = 0;
     let updatedCount = 0;
     for (let i = 0; i < lessons.length; i++) {
       let existing = await collection.findOne({ id: lessons[i].id });
       if (!existing) {
-        // insertOne is the same mongodb function we used in week 7 for adding a document
+        // add new lesson
         await collection.insertOne(lessons[i]);
         addedCount = addedCount + 1;
       } else if (existing.teacherId !== lessons[i].teacherId) {
-        // updateOne with $set adds teacherId to the lessons that were already in atlas from earlier labs
+        // add teacherId to lessons that were already in atlas
         await collection.updateOne(
           { id: lessons[i].id },
           { $set: { teacherId: lessons[i].teacherId } }
@@ -85,16 +81,16 @@ async function seed() {
 
     console.log("Added " + addedCount + " new lessons, updated " + updatedCount + " lessons with teacherId");
 
-    // make sure the orders collection exists before any POST /orders request runs
+    // make sure the orders collection exists
     try {
       await db.createCollection("orders");
     } catch (err) {
-      // orders collection is already there so nothing else to do
+      // already exists
     }
   } catch (err) {
     console.dir(err);
   } finally {
-    // close the connection when done so the script exits cleanly
+    // close database connection
     await client.close();
   }
 }

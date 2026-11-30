@@ -1,5 +1,4 @@
-// Task 9.7: exports every collection of the database to db-export/<collection>.json
-// (MongoDB Extended JSON, the same style as Compass "Export the full collection").
+// exports all mongodb collections into db-export/ as json files
 require("dotenv").config({ path: "./config.env" });
 const fs = require("fs");
 const { MongoClient } = require("mongodb");
