@@ -1,0 +1,52 @@
+[
+  {
+    "_id": {
+      "$oid": "6b0cc39ea1e7f3d3201e721e"
+    },
+    "id": {
+      "$numberInt": "1"
+    },
+    "firstName": "Sarah",
+    "lastName": "Patel"
+  },
+  {
+    "_id": {
+      "$oid": "6b0cc39ea1e7f3d3201e721f"
+    },
+    "id": {
+      "$numberInt": "2"
+    },
+    "firstName": "David",
+    "lastName": "Okafor"
+  },
+  {
+    "_id": {
+      "$oid": "6b0cc39ea1e7f3d3201e7220"
+    },
+    "id": {
+      "$numberInt": "3"
+    },
+    "firstName": "Hannah",
+    "lastName": "Clarke"
+  },
+  {
+    "_id": {
+      "$oid": "6b0cc39ea1e7f3d3201e7221"
+    },
+    "id": {
+      "$numberInt": "4"
+    },
+    "firstName": "Omar",
+    "lastName": "Hassan"
+  },
+  {
+    "_id": {
+      "$oid": "6b0cc39ea1e7f3d3201e7222"
+    },
+    "id": {
+      "$numberInt": "5"
+    },
+    "firstName": "Emily",
+    "lastName": "Wright"
+  }
+]

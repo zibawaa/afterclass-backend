@@ -1,0 +1,68 @@
+[
+  {
+    "_id": {
+      "$oid": "6ae7ea6dd69d50726fb80417"
+    },
+    "name": "Test Student",
+    "phone": "07123456789",
+    "lessonIDs": [
+      {
+        "$numberInt": "1002"
+      },
+      {
+        "$numberInt": "1002"
+      }
+    ],
+    "spaces": {
+      "$numberInt": "2"
+    }
+  },
+  {
+    "_id": {
+      "$oid": "6af6e1d49b378a7b85b96e19"
+    },
+    "name": "Pages Test",
+    "phone": "07000000000",
+    "lessonIDs": [
+      {
+        "$numberInt": "1002"
+      }
+    ],
+    "spaces": {
+      "$numberInt": "1"
+    }
+  },
+  {
+    "_id": {
+      "$oid": "6b0076f8c797fdfb12b49895"
+    },
+    "name": "Postman Test",
+    "phone": "01234555555",
+    "lessonIDs": [
+      {
+        "$numberInt": "1001"
+      },
+      {
+        "$numberInt": "1002"
+      }
+    ],
+    "spaces": {
+      "$numberInt": "2"
+    }
+  },
+  {
+    "_id": {
+      "$oid": "6b0cc269c8c2747f0bf302c0"
+    },
+    "name": "asd",
+    "phone": "07839392 ",
+    "lessonIDs": [
+      {
+        "$numberInt": "1002"
+      }
+    ],
+    "spaces": {
+      "$numberInt": "1"
+    }
+  }
+]

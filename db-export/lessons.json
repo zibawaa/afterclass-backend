@@ -1,0 +1,212 @@
+[
+  {
+    "_id": {
+      "$oid": "6ae7ea0fbf0206c15d7bed6e"
+    },
+    "id": {
+      "$numberInt": "1001"
+    },
+    "subject": "Computer Science",
+    "location": "Hendon",
+    "price": {
+      "$numberInt": "120"
+    },
+    "availability": {
+      "$numberInt": "5"
+    },
+    "image": "images/computerScience.svg",
+    "alt": "A computer screen showing code",
+    "teacherId": {
+      "$numberInt": "1"
+    }
+  },
+  {
+    "_id": {
+      "$oid": "6ae7ea0fbf0206c15d7bed6f"
+    },
+    "id": {
+      "$numberInt": "1002"
+    },
+    "subject": "Maths",
+    "location": "Colindale",
+    "price": {
+      "$numberInt": "80"
+    },
+    "availability": {
+      "$numberInt": "4"
+    },
+    "image": "images/math.svg",
+    "alt": "Maths sigma symbol",
+    "teacherId": {
+      "$numberInt": "2"
+    }
+  },
+  {
+    "_id": {
+      "$oid": "6ae7ea0fbf0206c15d7bed70"
+    },
+    "id": {
+      "$numberInt": "1003"
+    },
+    "subject": "Art",
+    "location": "Brent Cross",
+    "price": {
+      "$numberInt": "90"
+    },
+    "availability": {
+      "$numberInt": "5"
+    },
+    "image": "images/art.svg",
+    "alt": "A pencil for art class",
+    "teacherId": {
+      "$numberInt": "3"
+    }
+  },
+  {
+    "_id": {
+      "$oid": "6ae7ea0fbf0206c15d7bed71"
+    },
+    "id": {
+      "$numberInt": "1004"
+    },
+    "subject": "Music",
+    "location": "Golders Green",
+    "price": {
+      "$numberInt": "95"
+    },
+    "availability": {
+      "$numberInt": "5"
+    },
+    "image": "images/music.svg",
+    "alt": "A musical note",
+    "teacherId": {
+      "$numberInt": "4"
+    }
+  },
+  {
+    "_id": {
+      "$oid": "6b0cc39ea1e7f3d3201e7223"
+    },
+    "id": {
+      "$numberInt": "1005"
+    },
+    "subject": "Science",
+    "location": "Finchley",
+    "price": {
+      "$numberInt": "110"
+    },
+    "availability": {
+      "$numberInt": "5"
+    },
+    "teacherId": {
+      "$numberInt": "2"
+    },
+    "image": "images/science.svg",
+    "alt": "Water molecule symbol for science class"
+  },
+  {
+    "_id": {
+      "$oid": "6b0cc39ea1e7f3d3201e7224"
+    },
+    "id": {
+      "$numberInt": "1006"
+    },
+    "subject": "English",
+    "location": "Hendon",
+    "price": {
+      "$numberInt": "75"
+    },
+    "availability": {
+      "$numberInt": "5"
+    },
+    "teacherId": {
+      "$numberInt": "5"
+    },
+    "image": "images/english.svg",
+    "alt": "Letters for English class"
+  },
+  {
+    "_id": {
+      "$oid": "6b0cc39ea1e7f3d3201e7225"
+    },
+    "id": {
+      "$numberInt": "1007"
+    },
+    "subject": "History",
+    "location": "Edgware",
+    "price": {
+      "$numberInt": "85"
+    },
+    "availability": {
+      "$numberInt": "5"
+    },
+    "teacherId": {
+      "$numberInt": "5"
+    },
+    "image": "images/history.svg",
+    "alt": "Roman numeral for history class"
+  },
+  {
+    "_id": {
+      "$oid": "6b0cc39ea1e7f3d3201e7226"
+    },
+    "id": {
+      "$numberInt": "1008"
+    },
+    "subject": "Drama",
+    "location": "Mill Hill",
+    "price": {
+      "$numberInt": "100"
+    },
+    "availability": {
+      "$numberInt": "5"
+    },
+    "teacherId": {
+      "$numberInt": "3"
+    },
+    "image": "images/drama.svg",
+    "alt": "A star for drama class"
+  },
+  {
+    "_id": {
+      "$oid": "6b0cc39ea1e7f3d3201e7227"
+    },
+    "id": {
+      "$numberInt": "1009"
+    },
+    "subject": "Chess",
+    "location": "Colindale",
+    "price": {
+      "$numberInt": "65"
+    },
+    "availability": {
+      "$numberInt": "5"
+    },
+    "teacherId": {
+      "$numberInt": "2"
+    },
+    "image": "images/chess.svg",
+    "alt": "A chess knight piece"
+  },
+  {
+    "_id": {
+      "$oid": "6b0cc39ea1e7f3d3201e7228"
+    },
+    "id": {
+      "$numberInt": "1010"
+    },
+    "subject": "Robotics",
+    "location": "Brent Cross",
+    "price": {
+      "$numberInt": "130"
+    },
+    "availability": {
+      "$numberInt": "5"
+    },
+    "teacherId": {
+      "$numberInt": "1"
+    },
+    "image": "images/robotics.svg",
+    "alt": "A robot icon for robotics class"
+  }
+]
